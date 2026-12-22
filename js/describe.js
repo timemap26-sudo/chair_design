@@ -36,7 +36,7 @@ export function describe(text, current) {
   const said = [];
   const t = text.replace(/[\uff10-\uff19\uff21-\uff5a]/g, (c) => c.normalize('NFKC'));
   // 「把扶手拿掉」這類是修改；「做一張…」或直接講椅種是新設計
-  const kind = KINDS.find(([r]) => has(t.replace(/椅子的?|這張椅子|椅背|椅腳/g, (m) => (m.startsWith('椅子') && /一（張|把|個|款）/.test(t) ? m : '')), r));
+  const kind = KINDS.find(([r]) => has(t.replace(/椅子的?|這張椅子|椅背|椅腳/g, (m) => (m.startsWith('椅子') && /一(張|把|個|款)/.test(t) ? m : '')), r));
   const fresh = !!kind && (/(設計|做|想要|我要|需要|來|給我|生成|畫|換成?|改成)?.{0,8}(一|1)(張|把|個|款|組)|重新|新的/.test(t) || !/(改|換|再|更|一點|一些|加上|拿掉|去掉|不要)/.test(t));
   let s = clone(current);
   if (fresh) {
@@ -69,7 +69,7 @@ export function describe(text, current) {
     if (has(c, '螺桿|螺旋|旋轉升降|轉著升')) set('lift.type', 'screw', '螺桿升降');
     if (has(c, '插銷|伸縮腳|伸縮椅腳|腳可以伸|一格一格')) set('lift.type', 'pins', '伸縮插銷腳');
     if (has(c, '剪刀')) set('lift.type', 'scissor', '剪刀升降');
-    if (has(c, '升降|高度.{0,4}(調|改變)|調（整）?高（低|度|矮）|高矮|高低可調|可以調高') && !has(c, '扶手|腰|頭') && s.lift.type === 'fixed' && !['rocker', 'fold'].includes(s.base.type) && !no) {
+    if (has(c, '升降|高度.{0,4}(調|改變)|調(整)?高(低|度|矮)|高矮|高低可調|可以調高') && !has(c, '扶手|腰|頭') && s.lift.type === 'fixed' && !['rocker', 'fold'].includes(s.base.type) && !no) {
       if (s.base.type === 'legs') set('lift.type', 'pins', '高度可調，用伸縮插銷腳'); else set('lift.type', 'gas', '高度可調，用氣壓棒');
       if (s.lift.stroke < 60) s.lift.stroke = 100;
     }
@@ -85,21 +85,21 @@ export function describe(text, current) {
       } else if (has(c, '更|再|多|平')) bump('tilt.max', 8, '後仰更多');
       if (s.base.type === 'rocker' || s.base.type === 'fold') set('base.type', 'legs', '底座改為椅腳');
     }
-    if (has(c, '固定腳|四（支|隻|根）?腳|四腳|椅腳') && fresh && !['fold', 'rocker', 'scissor'].includes(s.base.type) && s.lift.type !== 'gas') set('base.type', 'legs', '四腳');
+    if (has(c, '固定腳|四(支|隻|根)?腳|四腳|椅腳') && fresh && !['fold', 'rocker', 'scissor'].includes(s.base.type) && s.lift.type !== 'gas') set('base.type', 'legs', '四腳');
     if (has(c, '圓盤')) set('base.type', 'disc', '圓盤底座');
-    if (has(c, '三（支|隻|根）?腳|三腳')) { set('base.count', 3, '三支腳'); }
+    if (has(c, '三(支|隻|根)?腳|三腳')) { set('base.count', 3, '三支腳'); }
     if (has(c, '五爪|五星|星形腳')) { set('base.type', 'star'); set('base.count', 5, '五爪底座'); }
     if (has(c, '四爪|十字腳')) { set('base.type', 'star'); set('base.count', 4, '四爪底座'); }
     // 椅背
-    if (has(c, '網（背|布|狀）|透氣')) set('back.type', 'mesh', '網背');
+    if (has(c, '網(背|布|狀)|透氣')) set('back.type', 'mesh', '網背');
     if (has(c, '直桿|直條|溫莎|柵欄|欄杆')) set('back.type', 'spindles', '直桿背');
     if (has(c, '橫條|百葉|板條|階梯背|格柵')) set('back.type', 'slats', '橫條背');
-    if (has(c, '一體（成型|殼|成形）?|蛋殼')) set('back.type', 'shell', '座背一體殼');
+    if (has(c, '一體(成型|殼|成形)?|蛋殼')) set('back.type', 'shell', '座背一體殼');
     if (has(c, '軟背|靠墊|軟包|包覆椅背')) set('back.type', 'pad', '軟墊背');
     if (has(c, '椅背|靠背') && no) set('back.type', 'none', '拿掉椅背');
     // 形狀
     for (const [r, label, o, corner] of SHAPES) if (has(c, r)) {
-      if (has(c, '座（面|墊）|坐墊') && !has(c, '背')) { s.seat.outline = o.slice().reverse().map((v) => Math.min(1.05, Math.max(0.6, v))); s.seat.corner = Math.min(corner, 200); said.push(`座面用${label}`); }
+      if (has(c, '座(面|墊)|坐墊') && !has(c, '背')) { s.seat.outline = o.slice().reverse().map((v) => Math.min(1.05, Math.max(0.6, v))); s.seat.corner = Math.min(corner, 200); said.push(`座面用${label}`); }
       else { s.back.outline = o.slice(); s.back.corner = corner; if (['slats', 'spindles'].includes(s.back.type) && corner > 150) s.back.type = 'pad'; said.push(`椅背用${label}`); }
       break;
     }
@@ -112,18 +112,18 @@ export function describe(text, current) {
     if (!/\d/.test(c)) {
       if (has(c, `高背|${more}(高|長)(一點|一些|點)|加高|太矮|太低`) && !has(c, '扶手|頭枕|腰靠')) back ? bump('back.height', 80, '椅背加高') : bump('seat.height', 30, '座面加高');
       if (has(c, `矮背|低背|(矮|低|短)(一點|一些|點)|降低|太高`) && !has(c, '扶手|頭枕|腰靠')) back ? bump('back.height', -80, '椅背降低') : bump('seat.height', -30, '座面降低');
-      if (has(c, '寬（一點|一些|點|敞|大）|加寬|太窄|大一點')) { bump('seat.width', 40, '加寬'); s.back.width = Math.min(660, s.back.width + 40); }
-      if (has(c, '窄（一點|一些|點）|太寬|小一點|省空間|小巧')) { bump('seat.width', -40, '縮窄'); s.back.width = Math.max(240, s.back.width - 40); }
-      if (has(c, '厚（一點|一些|點|實）|加厚|軟一點|柔軟|蓬鬆|很軟|舒服')) { bump('seat.thick', 24, '座墊加厚'); if (s.back.type === 'pad') s.back.thick = Math.min(130, s.back.thick + 14); s.seat.style = 'pad'; }
-      if (has(c, '薄（一點|一些|點）|輕薄|輕盈|纖細')) { bump('seat.thick', -20, '座墊變薄'); s.back.thick = Math.max(10, s.back.thick - 14); }
-      if (has(c, '穩（一點|一些|固）|底座大|不會倒')) { bump('base.radius', 40, '底座加大'); s.base.splay = Math.min(20, s.base.splay + 3); }
+      if (has(c, '寬(一點|一些|點|敞|大)|加寬|太窄|大一點')) { bump('seat.width', 40, '加寬'); s.back.width = Math.min(660, s.back.width + 40); }
+      if (has(c, '窄(一點|一些|點)|太寬|小一點|省空間|小巧')) { bump('seat.width', -40, '縮窄'); s.back.width = Math.max(240, s.back.width - 40); }
+      if (has(c, '厚(一點|一些|點|實)|加厚|軟一點|柔軟|蓬鬆|很軟|舒服')) { bump('seat.thick', 24, '座墊加厚'); if (s.back.type === 'pad') s.back.thick = Math.min(130, s.back.thick + 14); s.seat.style = 'pad'; }
+      if (has(c, '薄(一點|一些|點)|輕薄|輕盈|纖細')) { bump('seat.thick', -20, '座墊變薄'); s.back.thick = Math.max(10, s.back.thick - 14); }
+      if (has(c, '穩(一點|一些|固)|底座大|不會倒')) { bump('base.radius', 40, '底座加大'); s.base.splay = Math.min(20, s.base.splay + 3); }
     }
     // 材質與顏色
     const wood = WOODS.find(([r]) => has(c, r));
     const frameWord = '腳|框|架|底座|骨架|結構|扶手';
     if (wood || has(c, '木頭|實木|木質|木製|木腳')) { s.mat.frame = 'wood'; s.mat.frameColor = wood ? wood[1] : '#c49a66'; said.push(wood ? `${c.match(new RegExp(wood[0]))[0].replace(/木$/, '')}木框架` : '木框架'); }
     if (has(c, '鍍鉻|不鏽鋼|不銹鋼|電鍍')) { s.mat.frame = 'chrome'; s.mat.frameColor = '#d5d7d9'; said.push('鍍鉻框架'); }
-    else if (has(c, '金屬|鐵|鋼（?!琴）|工業風')) { s.mat.frame = 'metal'; if (s.mat.frameColor === '#c49a66' || fresh) s.mat.frameColor = '#26282b'; said.push('金屬框架'); }
+    else if (has(c, '金屬|鐵|鋼(?!琴)|工業風')) { s.mat.frame = 'metal'; if (s.mat.frameColor === '#c49a66' || fresh) s.mat.frameColor = '#26282b'; said.push('金屬框架'); }
     if (has(c, '皮革|真皮|皮面|牛皮|皮椅|皮的')) set('mat.soft', 'leather', '皮革面料');
     if (has(c, '布面|織布|布料|亞麻|絨|羊毛')) set('mat.soft', 'fabric', '織布面料');
     let rest = wood ? c.replace(new RegExp(wood[0]), '') : c;

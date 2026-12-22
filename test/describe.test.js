@@ -67,3 +67,12 @@ test('全形標點與數字也能解析', () => {
   assert.equal(r.spec.mat.softColor, '#2f62b5');
   assert.equal(r.spec.name, '橡木葉形搖椅');
 });
+for (const [text, path, want] of [
+  ['橡木搖椅\uff0c海軍藍絨布', 'back.type', 'spindles'], ['換成網布', 'back.type', 'mesh'], ['椅背寬敞', 'seat.width', 540], ['座墊加厚實一點', 'seat.thick', 86],
+  ['改成三支腳', 'base.count', 3], ['三腳', 'base.count', 3], ['底座穩固', 'base.radius', 375], ['一體成型', 'back.type', 'shell'], ['座面高一些', 'seat.height', 460], ['座面窄一點', 'seat.width', 460],
+]) test(`詞組：${text} → ${path}`, () => assert.equal(getPath(describe(text, office).spec, path), want));
+test('規則裡沒有混進全形括號', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = (await readFile(new URL('../js/describe.js', import.meta.url), 'utf8')).split('給 AI 的提示詞')[0];
+  for (const m of src.matchAll(/has\([a-z]+, '([^']*)'\)|= \/(.*?)\/[;,]/g)) assert.ok(!/[\uff08\uff09]/.test(m[0]), m[0]);
+});
