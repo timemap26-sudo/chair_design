@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>椅子設計台</title>
+<meta name="claude:search" content="椅子設計台：輸入一段描述，就生成參數化的 3D 椅子，含氣壓棒、同步傾仰、四連桿腿靠、撐桿齒條、剪刀升降、摺疊等依真實運動學運作的機構。使用者可以拖曳輪廓、改尺寸材質、播放高矮與傾角調整的示範動畫、透視機構、看力學檢核與零件表。Chair configurator, furniture designer, 3D mechanism simulator. 大面積彩色背景配白色控制面板。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3b52e'/%3E%3Cpath d='M10 5v13h12M10 18v9M22 18v9' stroke='%23191a1c' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="stage" aria-label="3D 椅子展示">
+  <canvas id="view" tabindex="0" aria-label="3D 椅子，拖曳旋轉、滾輪縮放"></canvas>
+  <svg id="lines" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+  <header>
+    <h1 id="name">椅子設計台</h1>
+    <p id="concept">載入 3D 模型中…</p>
+  </header>
+  <div id="tools" role="group" aria-label="檢視方式">
+    <button id="t-xray" aria-pressed="false">透視機構</button>
+    <button id="t-human" aria-pressed="false">坐上去</button>
+    <button id="t-dims" aria-pressed="false">尺寸</button>
+    <button id="t-explode" aria-pressed="false">分解</button>
+    <button id="t-reset">重設視角</button>
+  </div>
+  <section id="player" aria-label="調整示範">
+    <button id="play" aria-label="播放調整示範"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4l13 8-13 8z"/></svg></button>
+    <div id="track">
+      <p id="caption" aria-live="polite">播放示範，看這張椅子怎麼調整</p>
+      <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="示範時間軸">
+      <div id="chapters"></div>
+    </div>
+  </section>
+</main>
+<aside id="panel">
+  <nav role="tablist" aria-label="功能">
+    <button role="tab" id="tab-design" aria-controls="p-design" aria-selected="true">設計</button>
+    <button role="tab" id="tab-adjust" aria-controls="p-adjust" aria-selected="false">調整</button>
+    <button role="tab" id="tab-check" aria-controls="p-check" aria-selected="false">檢核</button>
+    <button role="tab" id="tab-parts" aria-controls="p-parts" aria-selected="false">零件</button>
+    <span></span>
+    <button id="undo" aria-label="復原" title="復原" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/></svg></button>
+    <button id="redo" aria-label="重做" title="重做" disabled><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" transform="translate(0 -3)"/></svg></button>
+  </nav>
+
+  <div id="p-design" role="tabpanel" aria-labelledby="tab-design">
+    <form id="ask">
+      <label for="text">描述你想要的椅子</label>
+      <textarea id="text" rows="3" placeholder="例如：一張胡桃木躺椅，椅背像葉子，墨綠色皮革，可以分段往後躺"></textarea>
+      <div class="row"><button id="go" class="main">設計這張椅子</button><button type="button" id="dice">換個靈感</button></div>
+    </form>
+    <div id="reply" role="status" hidden></div>
+    <div id="ideas"></div>
+
+    <h2>起始款式</h2>
+    <div id="presets"></div>
+
+    <h2>輪廓</h2>
+    <p class="hint">拖曳圓點改變寬度，左右會對稱。</p>
+    <div id="shapes"><figure><svg id="o-back" viewBox="0 0 160 170"></svg><figcaption>椅背</figcaption></figure><figure><svg id="o-seat" viewBox="0 0 160 170"></svg><figcaption>座面（下方是前緣）</figcaption></figure></div>
+
+    <h2>結構</h2>
+    <div id="structure" class="fields"></div>
+    <h2>材質與顏色</h2>
+    <div id="material" class="fields"></div>
+    <h2>尺寸</h2>
+    <div id="sizes"></div>
+
+    <details id="other-ai">
+      <summary>用其他 AI 設計更自由的造型</summary>
+      <p>複製提示詞貼到任何 AI，再把它回覆的 JSON 貼回上面的描述框，按「設計這張椅子」。</p>
+      <button id="copy-prompt">複製提示詞</button>
+    </details>
+  </div>
+
+  <div id="p-adjust" role="tabpanel" aria-labelledby="tab-adjust" hidden>
+    <div id="person">
+      <label>身高 <input id="ph" type="number" min="120" max="205" inputmode="numeric"> cm</label>
+      <label>體重 <input id="pw" type="number" min="25" max="180" inputmode="numeric"> kg</label>
+      <button id="fit" class="main">依身材調好</button>
+    </div>
+    <p id="fit-note" class="hint">依人體比例推算座高、扶手、腰靠與頭枕的位置。</p>
+    <div id="joints"></div>
+  </div>
+
+  <div id="p-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+    <p class="hint">數值會跟著目前的姿勢變動。這是設計階段的靜力初估，量產前仍要做實體測試。</p>
+    <ul id="checks"></ul>
+  </div>
+
+  <div id="p-parts" role="tabpanel" aria-labelledby="tab-parts" hidden>
+    <div class="scroll"><table><thead><tr><th>零件</th><th>數量</th><th>規格 mm</th><th>材質</th></tr></thead><tbody id="bom"></tbody></table></div>
+    <h2>匯出</h2>
+    <div class="row"><button id="stl" class="main">下載 STL 模型</button><button id="copy-json">複製規格 JSON</button></div>
+    <p id="export-note" class="hint" role="status">STL 是目前姿勢的外形，適合列印比例模型。規格 JSON 貼回「設計」的描述框就能還原這張椅子。</p>
+  </div>
+</aside>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

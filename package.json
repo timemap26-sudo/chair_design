@@ -1,0 +1,11 @@
+{
+  "name": "chair-design",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "用一段描述設計椅子:參數化造型、可實際運作的調整機構、動畫示範與力學檢核",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
